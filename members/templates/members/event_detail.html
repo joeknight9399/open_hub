@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Event Details{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">{{ event.name }}</h2>
+  <p><strong>Date:</strong> {{ event.date|date:"M d, Y" }}</p>
+  <p><strong>Description:</strong> {{ event.description }}</p>
+
+  <div class="mt-3">
+    <a href="{% url 'members:event_rsvp' event.id %}" class="btn btn-success">
+      RSVP
+    </a>
+    <a href="{% url 'members:event_list' %}" class="btn btn-secondary">Back to Events</a>
+  </div>
+</div>
+{% endblock %}

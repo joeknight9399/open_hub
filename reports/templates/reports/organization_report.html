@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Organization Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            font-family: "Segoe UI", sans-serif;
+        }
+        .card {
+            border-radius: 12px;
+            transition: transform 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .stat-card {
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .stat-members { background: #6366f1; }
+        .stat-events { background: #10b981; }
+        .stat-contributions { background: #06b6d4; }
+        .stat-roles { background: #f59e0b; }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Organization Report</h2>
+        <a href="{% url 'reports:export_organization_report_csv' %}" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Download CSV
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-members text-center">
+                <i class="bi bi-people fs-2"></i>
+                <h5 class="mt-2">Members</h5>
+                <p>{{ members }}</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-events text-center">
+                <i class="bi bi-calendar-event fs-2"></i>
+                <h5 class="mt-2">Events</h5>
+                <p>{{ events }}</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-contributions text-center">
+                <i class="bi bi-cash-stack fs-2"></i>
+                <h5 class="mt-2">Total Contributions</h5>
+                <p>{{ total_contributed }}</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-roles text-center">
+                <i class="bi bi-person-badge fs-2"></i>
+                <h5 class="mt-2">Roles Assigned</h5>
+                <p>{{ total_roles_assigned }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Summary -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <i class="bi bi-check2-circle"></i> Attendance Summary
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <h5>Yes</h5>
+                    <p>{{ total_yes }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>No</h5>
+                    <p>{{ total_no }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Maybe</h5>
+                    <p>{{ total_maybe }}</p>
+                </div>
+            </div>
+            <hr>
+            <p class="text-center"><strong>Attendance %:</strong> {{ attendance_percentage }}%</p>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

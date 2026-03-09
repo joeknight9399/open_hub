@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+  <div class="alert alert-danger shadow-sm">
+    <h2>Access Denied</h2>
+    <p>You do not have permission to view this page.</p>
+  </div>
+
+  <div class="mt-4">
+    <!-- Fix: point to admin_dashboard instead of non-existent 'home' -->
+    <a href="{% url 'dashboard:admin_dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+    <a href="{% url 'members:logout' %}" class="btn btn-secondary">Logout</a>
+  </div>
+</div>
+{% endblock %}

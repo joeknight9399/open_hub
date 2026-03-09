@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Member Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="p-4 bg-light">
+
+<div class="container">
+    <h2 class="mb-4">Member Report: {{ member.username }}</h2>
+
+    <!-- Download buttons -->
+    <div class="mb-4 d-flex gap-2">
+        <a href="{% url 'reports:export_member_report_csv' member.username %}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Download Member CSV
+        </a>
+        <a href="{% url 'reports:export_member_report_pdf' member.username %}" class="btn btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf"></i> Download Member PDF
+        </a>
+    </div>
+
+    <!-- Attendance -->
+    <div class="card mb-3">
+        <div class="card-header bg-primary text-white">Attendance</div>
+        <div class="card-body">
+            <span class="badge bg-success">Yes: {{ count_yes }}</span>
+            <span class="badge bg-danger">No: {{ count_no }}</span>
+            <span class="badge bg-warning text-dark">Maybe: {{ count_maybe }}</span>
+            <p class="mt-2">Participation Rate: <strong>{{ participation_percentage }}%</strong></p>
+            <p>Total Events: <strong>{{ total_events }}</strong></p>
+        </div>
+    </div>
+
+    <!-- Contributions -->
+    <div class="card mb-3">
+        <div class="card-header bg-info text-white">Contributions</div>
+        <div class="card-body">
+            <p>Total Contributed: <strong>KSh {{ total_contributed }}</strong></p>
+            <p>Expected Contributions: <strong>KSh {{ expected_contributions }}</strong></p>
+            <p>Balance: <strong>KSh {{ balance }}</strong></p>
+        </div>
+    </div>
+
+    <!-- Roles -->
+    <div class="card mb-3">
+        <div class="card-header bg-secondary text-white">Roles</div>
+        <div class="card-body">
+            <ul>
+                {% for role in roles %}
+                    <li><strong>{{ role.event_role.name }}</strong> — for event {{ role.event_role.event.name }}</li>
+                {% empty %}
+                    <li>No roles assigned</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

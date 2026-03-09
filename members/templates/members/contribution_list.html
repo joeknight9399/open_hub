@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Contributions{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">My Contributions</h2>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <table class="table table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>Date</th>
+            <th>Event</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for contribution in contributions %}
+            <tr>
+              <td>{{ contribution.date|date:"M d, Y" }}</td>
+              <td>{{ contribution.event.name }}</td>
+              <td>{{ contribution.amount }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3" class="text-muted text-center">No contributions recorded</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <h5>Total Contributions: 
+      <span class="badge bg-success">
+        {{ contributions|length }} entries
+      </span>
+    </h5>
+  </div>
+</div>
+{% endblock %}

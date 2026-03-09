@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+  <h2 class="mb-4">Admin Dashboard</h2>
+  <p class="text-muted">Centralized control panel for managing users, events, and contributions.</p>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-bg-primary shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-people"></i> Users</h5>
+          <p class="card-text">{{ users.count }} registered</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-bg-success shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-calendar-event"></i> Events</h5>
+          <p class="card-text">{{ events.count }} upcoming</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-bg-info shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-cash-stack"></i> Contributions</h5>
+          <p class="card-text">{{ contributions.count }} recorded</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-bg-warning shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-bar-chart"></i> Reports</h5>
+          <p class="card-text">Analytics coming soon</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <h4 class="mt-4">User Management</h4>
+  <div class="table-responsive shadow-sm">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td>
+            {% if u.role == "admin" %}
+              <span class="badge bg-danger">Admin</span>
+            {% else %}
+              <span class="badge bg-secondary">Member</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'dashboard:edit_user' u.id %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a href="{% url 'dashboard:delete_user' u.id %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i> Delete
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Events Section -->
+  <h4 class="mt-5">Event Management</h4>
+  <div class="row">
+    {% for e in events %}
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-calendar-event"></i> {{ e.name }}</h5>
+          <p class="card-text">
+            Date: {{ e.date|date:"M d, Y" }}<br>
+            Expected Contribution: {{ e.expected_amount }}
+          </p>
+          <a href="{% url 'dashboard:edit_event' e.id %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil"></i> Edit
+          </a>
+          <a href="{% url 'dashboard:delete_event' e.id %}" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Delete
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Contributions Section -->
+  <h4 class="mt-5">Contribution Tracking</h4>
+  <div class="table-responsive shadow-sm">
+    <table class="table table-striped align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>User</th>
+          <th>Event</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in contributions %}
+        <tr>
+          <td>{{ c.member.username }}</td>
+          <td>{{ c.event.name }}</td>
+          <td>{{ c.amount }}</td>
+          <td>{{ c.date|date:"M d, Y" }}</td>
+          <td class="text-end">
+            <a href="{% url 'dashboard:edit_contribution' c.id %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a href="{% url 'dashboard:delete_contribution' c.id %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i> Delete
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Edit User: {{ user.username }}</h2>
+  <p class="text-muted">Update the details below and save changes.</p>
+
+  <form method="post" class="shadow-sm p-4 bg-light rounded">
+    {% csrf_token %}
+    <div class="mb-3">
+      {{ form.username.label_tag }}
+      {{ form.username }}
+    </div>
+    <div class="mb-3">
+      {{ form.email.label_tag }}
+      {{ form.email }}
+    </div>
+    <div class="mb-3">
+      {{ form.role.label_tag }}
+      {{ form.role }}
+    </div>
+    <div class="form-check mb-3">
+      {{ form.is_active }}
+      {{ form.is_active.label_tag }}
+    </div>
+    <div class="mb-3">
+      {{ form.link.label_tag }}
+      {{ form.link }}
+    </div>
+
+      <div class="mb-3">
+        {{ form.link.label_tag }}
+        {{ form.link }}
+
+    <button type="submit" class="btn btn-success">
+      <i class="bi bi-check-circle"></i> Save Changes
+    </button>
+    <a href="{% url 'dashboard:user_list' %}" class="btn btn-secondary">
+      <i class="bi bi-x-circle"></i> Cancel
+    </a>
+  </form>
+</div>
+{% endblock %}

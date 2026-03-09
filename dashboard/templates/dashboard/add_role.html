@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Add Role{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<div class="row justify-content-center">
+
+<div class="col-md-6">
+
+<div class="card shadow-sm">
+
+<div class="card-header bg-primary text-white">
+<i class="bi bi-person-badge"></i> Add New Role
+</div>
+
+<div class="card-body">
+
+<p class="text-muted mb-4">
+Assign a new role for an event or activity.
+</p>
+
+<form method="post">
+
+{% csrf_token %}
+
+<div class="mb-3">
+{{ form.as_p }}
+</div>
+
+<div class="d-flex justify-content-between">
+
+<a href="{% url 'dashboard:role_list' %}" class="btn btn-secondary">
+<i class="bi bi-arrow-left"></i> Cancel
+</a>
+
+<button type="submit" class="btn btn-success">
+<i class="bi bi-check-circle"></i> Save Role
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ member.full_name }} • Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root{
+  --primary: #0d6efd;
+  --success: #198754;
+  --danger: #dc3545;
+  --warning: #ffc107;
+  --info: #0dcaf0;
+  --card-radius: 12px;
+}
+
+body{
+  background:#f1f5f9;
+  font-size:.95rem;
+  min-height:100vh;
+}
+
+.dashboard-header{
+  background: linear-gradient(135deg, #d31c81, #198754);
+  color:white;
+  border-radius: var(--card-radius);
+  padding:2rem;
+  text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,0.1);
+  margin-bottom:2rem;
+}
+
+.card{
+  border-radius: var(--card-radius);
+  box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+
+.stat-badge{
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container mt-4 mb-5">
+
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+    <h1 class="mb-1">{{ member.full_name }}</h1>
+    <p class="lead mb-0">Welcome to your personal dashboard</p>
+  </div>
+
+  <!-- Member Info -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-4">
+      <div class="card p-3">
+        <h6><i class="bi bi-person-circle"></i> Contact</h6>
+        <p><strong>Email:</strong> {{ member.email }}</p>
+        <p><strong>Phone:</strong> {{ member.phone }}</p>
+        <p><strong>Username:</strong> {{ member.username }}</p>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-md-4">
+      <div class="card p-3">
+        <h6><i class="bi bi-award-fill"></i> Roles</h6>
+        {% if roles %}
+          {% for role in roles %}
+            <span class="badge bg-primary me-1 mb-1">{{ role.event_role.name }}</span>
+          {% endfor %}
+        {% else %}
+          <span class="text-muted">No roles assigned</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-sm-12 col-md-4">
+      <div class="card p-3">
+        <h6><i class="bi bi-calendar-event"></i> Upcoming Events</h6>
+        {% if events %}
+  <ul class="list-unstyled mb-0">
+    {% for e in events %}
+      <li class="mb-3">
+        <strong>{{ e.name }}</strong><br>
+        <small class="text-muted">{{ e.date }} {{ e.time }} • {{ e.location }}</small><br>
+
+        <!-- RSVP Badge -->
+        {% if e.my_rsvp == "Yes" %}
+          <span class="badge bg-success">Yes</span>
+        {% elif e.my_rsvp == "No" %}
+          <span class="badge bg-danger">No</span>
+        {% elif e.my_rsvp == "Maybe" %}
+          <span class="badge bg-warning text-dark">Maybe</span>
+        {% else %}
+          <span class="badge bg-secondary">Not Set</span>
+        {% endif %}
+
+        <!-- RSVP Buttons -->
+        <form method="post" action="{% url 'members:event_rsvp' e.id %}" class="mt-2">
+          {% csrf_token %}
+          <button name="status" value="Yes" class="btn btn-sm btn-outline-success">Yes</button>
+          <button name="status" value="No" class="btn btn-sm btn-outline-danger">No</button>
+          <button name="status" value="Maybe" class="btn btn-sm btn-outline-warning">Maybe</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <span class="text-muted">No upcoming events</span>
+{% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Room -->
+<div class="card p-3 mb-4">
+  <h5><i class="bi bi-chat-dots"></i> Chat Room</h5>
+  <p class="text-muted">Join the community chat room to connect with other members.</p>
+  <a href="{% url 'chat:room' %}" class="btn btn-primary">
+    <i class="bi bi-chat-dots"></i> Enter Chat Room
+  </a>
+</div>
+
+
+  <!-- Contributions -->
+  <div class="card p-3 mb-4">
+    <h5>Your Contributions</h5>
+    <div class="table-responsive">
+      <table class="table table-hover table-striped align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Event</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in contributions %}
+          <tr>
+            <td>{{ c.event.name }}</td>
+            <td>{{ c.amount }}</td>
+            <td>{{ c.date }}</td>
+          </tr>
+          {% empty %}
+            <tr><td colspan="3" class="text-muted text-center">No contributions yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Attendance -->
+  <div class="card p-3 mb-4">
+    <h5>Your Attendance</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Event</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in attendance %}
+          <tr>
+            <td>{{ a.event.name }}</td>
+            <td>
+              {% if a.status == "Yes" %}
+                <i class="bi bi-check-circle-fill text-success"></i> Attending
+              {% elif a.status == "No" %}
+                <i class="bi bi-x-circle-fill text-danger"></i> Not Attending
+              {% else %}
+                <i class="bi bi-question-circle-fill text-warning"></i> Maybe
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+            <tr><td colspan="2" class="text-muted text-center">No attendance records</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

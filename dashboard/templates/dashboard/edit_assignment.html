@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Add Role{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h2>Add Role</h2>
+  <form method="post" class="shadow-sm p-4 bg-light rounded">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="{% url 'dashboard:role_list' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

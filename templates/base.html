@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}My App{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'dashboard:admin_dashboard' %}">Admin Dashboard</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+            data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" 
+            aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <!-- Core Admin Links -->
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:user_list' %}"><i class="bi bi-people"></i> Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:event_list' %}"><i class="bi bi-calendar-event"></i> Events</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:contribution_list' %}"><i class="bi bi-cash-stack"></i> Contributions</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:role_list' %}"><i class="bi bi-person-badge"></i> Event Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:assignment_list' %}"><i class="bi bi-diagram-3"></i> Role Assignments</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'chat:room' %}"><i class="bi bi-chat-dots"></i> Chat Room</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:rsvp_list' %}"><i class="bi bi-check2-circle"></i> RSVPs</a></li>
+
+        <!-- Secure Logout -->
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link nav-link" style="border:none; background:none; padding:0;">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+   
+
+
+  <!-- Main Content -->
+  <main class="container mt-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

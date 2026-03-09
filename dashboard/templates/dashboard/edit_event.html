@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Edit Event{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Edit Event: {{ event.name }}</h2>
+  <p class="text-muted">Update the details below and save changes.</p>
+
+  <form method="post" class="shadow-sm p-4 bg-light rounded">
+    {% csrf_token %}
+    <div class="mb-3">
+      {{ form.name.label_tag }}
+      {{ form.name }}
+    </div>
+    <div class="mb-3">
+      {{ form.date.label_tag }}
+      {{ form.date }}
+    </div>
+    <div class="mb-3">
+      {{ form.expected_amount.label_tag }}
+      {{ form.expected_amount }}
+    </div>
+    <div class="mb-3">
+      {{ form.location.label_tag }}
+      {{ form.location }}
+    </div>
+
+    <button type="submit" class="btn btn-success">
+      <i class="bi bi-check-circle"></i> Save Changes
+    </button>
+    <a href="{% url 'dashboard:event_list' %}" class="btn btn-secondary">
+      <i class="bi bi-x-circle"></i> Cancel
+    </a>
+  </form>
+</div>
+{% endblock %}

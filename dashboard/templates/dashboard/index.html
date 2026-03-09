@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2>Admin Dashboard</h2>
+  <p>Welcome, {{ user.username }}. You have admin privileges.</p>
+
+  <div class="row mt-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">User Management</h5>
+          <p class="card-text">Manage members and roles.</p>
+          <a href="#" class="btn btn-primary">Manage Users</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Reports</h5>
+          <p class="card-text">View system reports.</p>
+          <a href="#" class="btn btn-success">Reports</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Settings</h5>
+          <p class="card-text">Configure system settings.</p>
+          <a href="#" class="btn btn-info">Settings</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

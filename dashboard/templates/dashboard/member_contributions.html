@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}My Contributions{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2>My Contributions</h2>
+
+  <table class="table table-striped mt-4">
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Amount</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in contributions %}
+        <tr>
+          <td>{{ c.event.name }}</td>
+          <td>{{ c.amount }}</td>
+          <td>{{ c.date|date:"F j, Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="3">No contributions recorded.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

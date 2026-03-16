@@ -12,4 +12,6 @@ urlpatterns = [
 
     path("organization/", views.organization_report, name="organization_report"),
     path("organization/export/csv/", views.export_organization_report_csv, name="export_organization_report_csv"),
+    path('members/', views.member_list, name='member_list'),
+
 ]

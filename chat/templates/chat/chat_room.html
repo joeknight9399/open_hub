@@ -1,149 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Chat Room</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<style>
-body {
-  background: linear-gradient(135deg,#eef2ff,#f8fafc);
-  font-family: "Segoe UI", system-ui;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.3s;
-  margin: 0;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ndaro-ini Community Chat Room 💬</title>
 
-.chat-wrapper {
-  width: 100%;
-  max-width: 700px;
-  background: white;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
-  display: flex;
-  flex-direction: column;
-  height: 80vh;
-}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-.chat-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  position: sticky;
-  top: 0;
-  background: inherit;
-  z-index: 10;
-}
+  <style>
+    :root {
+      --bg: linear-gradient(135deg,#eef2ff,#f8fafc);
+      --wrapper-bg: white;
+      --text: #1e293b;
+      --muted: #64748b;
+      --left-bg: #e5e7eb;
+      --right-bg: #d1fae5;
+      --accent: #6366f1;
+      --accent-dark: #4f46e5;
+      --radius: 20px;
+      --card-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
 
-.chat-box {
-  flex: 1;
-  overflow-y: auto;
-  background: #f9fafb;
-  border-radius: 12px;
-  padding: 15px;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
-}
+    body.dark-mode {
+      --bg: linear-gradient(135deg,#020617,#0f172a);
+      --wrapper-bg: #111827;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --left-bg: #1f2937;
+      --right-bg: #065f46;
+    }
 
-.chat-message {
-  margin-bottom: 12px;
-  max-width: 70%;
-  padding: 10px 14px;
-  border-radius: 18px;
-  transition: .2s;
-}
+    /* Ensure the page itself does not scroll; only the messages area will */
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
 
-.chat-message:hover {
-  transform: scale(1.02);
-}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.3s;
+    }
 
-.chat-left {
-  background: #e5e7eb;
-  margin-right: auto;
-  text-align: left;
-}
+    .chat-wrapper {
+      width: 100%;
+      max-width: 800px;
+      height: 90vh;
+      background: var(--wrapper-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden; /* important: prevents page scroll and keeps layout contained */
+    }
 
-.chat-right {
-  background: #d1fae5;
-  margin-left: auto;
-  text-align: right;
-}
+    /* HEADER */
+    .chat-header {
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
 
-.sender-name {
-  color: #2563eb;
-  font-weight: 600;
-}
+    .mode-toggle {
+      background: rgba(255,255,255,0.25);
+      border: none;
+      color: white;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.3rem;
+    }
 
-.receiver-name {
-  color: #9333ea;
-  font-weight: 600;
-}
+    /* CHAT BOX: this is the only scrollable area */
+    .chat-box {
+      flex: 1;               /* take all available space between header and input */
+      overflow-y: auto;      /* scroll only messages */
+      -webkit-overflow-scrolling: touch;
+      padding: 1.5rem;
+      background: rgba(249,250,251,0.6);
+    }
 
-.chat-meta {
-  font-size: 0.75rem;
-  color: #6b7280;
-  margin-top: 2px;
-}
+    body.dark-mode .chat-box {
+      background: rgba(2,6,23,0.6);
+    }
 
-#emoji-picker span {
-  cursor: pointer;
-  font-size: 22px;
-  margin: 4px;
-  transition: .2s;
-}
+    .chat-message {
+      max-width: 75%;
+      margin-bottom: 1rem;
+      padding: 0.9rem 1.3rem;
+      border-radius: var(--radius);
+      word-break: break-word;
+      position: relative;
+    }
 
-#emoji-picker span:hover {
-  transform: scale(1.3);
-}
+    .chat-left { background: var(--left-bg); margin-right: auto; }
+    .chat-right { background: var(--right-bg); margin-left: auto; }
 
-.dark-mode {
-  background: linear-gradient(135deg,#020617,#0f172a);
-  color: white;
-}
+    .sender-name { font-weight: 700; color: var(--accent); display: block; margin-bottom: 0.3rem; }
+    .chat-meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.4rem; display: flex; gap: 0.6rem; }
 
-.dark-mode .chat-wrapper {
-  background: #111827;
-  color: white;
-}
+    .chat-meta a { text-decoration: none; color: inherit; }
+    .chat-meta a:hover { text-decoration: underline; }
 
-.dark-mode .chat-box {
-  background: #020617;
-}
+    /* MESSAGE INPUT FORM: pinned at bottom */
+    #chat-form {
+      flex-shrink: 0;       /* prevent shrinking */
+      padding: 1rem 1.5rem;
+      background: var(--wrapper-bg);
+      border-top: 1px solid rgba(0,0,0,0.08);
+      position: relative;
+      z-index: 20;
+    }
 
-.dark-mode .chat-left {
-  background: #1f2937;
-}
+    body.dark-mode #chat-form {
+      border-top-color: rgba(255,255,255,0.08);
+    }
 
-.dark-mode .chat-right {
-  background: #065f46;
-}
+    #chat-input {
+      border-radius: 9999px;
+      padding: 0.75rem 1.25rem;
+    }
 
-.dark-mode input {
-  background: #020617;
-  color: white;
-  border: 1px solid #374151;
-}
+    /* EMOJI PICKER */
+    #emoji-picker {
+      position: absolute;
+      bottom: 70px;
+      right: 20px;
+      width: 320px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--wrapper-bg);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 16px;
+      padding: 1rem;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      z-index: 100;
+    }
 
-.dark-mode .chat-meta {
-  color: #9ca3af;
-}
+    #emoji-list {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px;
+    }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
+    #emoji-list span {
+      font-size: 1.8rem;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.2s;
+    }
 
-::-webkit-scrollbar-thumb {
-  background: #c7d2fe;
-  border-radius: 10px;
-}
+    #emoji-list span:hover { transform: scale(1.4); }
 
-.input-group {
-  margin-top: 10px;
-}
-</style>
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+    @media (max-width: 576px) {
+      .chat-wrapper { height: 100vh; border-radius: 0; }
+      #emoji-picker { width: 90%; right: 5%; bottom: 80px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -151,98 +183,166 @@ body {
 
   <!-- HEADER -->
   <div class="chat-header">
-    <h4>Ndaro-ini Community Chat Room 💬</h4>
-    <button onclick="toggleDarkMode()" class="btn btn-sm btn-dark">🌙 Dark Mode</button>
+    <h4>Ndaro-ini Community Chat 💬🔥</h4>
+    <button id="modeToggle" class="mode-toggle" aria-label="Toggle dark mode">
+      <i class="bi bi-moon-stars-fill"></i>
+    </button>
   </div>
 
-  <!-- CHAT MESSAGES -->
-  <div id="chat-box" class="chat-box">
+  <!-- CHAT MESSAGES (scrollable) -->
+  <div id="chat-box" class="chat-box" aria-live="polite" aria-atomic="false">
     {% for msg in messages %}
       {% if not msg.deleted %}
-      <div class="chat-message {% if msg.sender == request.user %}chat-right{% else %}chat-left{% endif %}">
-        <strong class="{% if msg.sender == request.user %}sender-name{% else %}receiver-name{% endif %}">
-          {{ msg.sender.username }}
-        </strong>
-        <br>
-        {{ msg.content }}
-        {% if msg.edited %}
-        <div class="chat-meta">(edited)</div>
-        {% endif %}
-        {% if msg.sender == request.user %}
-        <div class="chat-meta">
-          <a href="{% url 'chat:edit_message' msg.id %}" class="text-primary">Edit</a> |
-          <a href="{% url 'chat:delete_message' msg.id %}" class="text-danger">Delete</a>
+        <div class="chat-message {% if msg.sender == request.user %}chat-right{% else %}chat-left{% endif %}">
+          <span class="sender-name">{{ msg.sender.username }}</span>
+          {{ msg.content|linebreaksbr }}
+          {% if msg.edited %}
+            <div class="chat-meta">(edited)</div>
+          {% endif %}
+          <div class="chat-meta">
+            {{ msg.timestamp|timesince }} ago
+            {% if msg.sender == request.user %}
+              • <a href="{% url 'chat:edit_message' msg.id %}">Edit</a>
+              • <a href="{% url 'chat:delete_message' msg.id %}">Delete</a>
+            {% endif %}
+          </div>
         </div>
-        {% endif %}
-      </div>
       {% endif %}
     {% empty %}
-      <p class="text-muted">No messages yet.</p>
+      <p class="text-center text-muted mt-5">No messages yet. Be the first to say hi! 👋</p>
     {% endfor %}
   </div>
 
-  <!-- MESSAGE INPUT -->
-  <form method="post">
+  <!-- MESSAGE INPUT (pinned) -->
+  <form method="post" id="chat-form" autocomplete="off">
     {% csrf_token %}
     <div class="input-group">
-      <input type="text" name="content" id="chat-input" class="form-control" placeholder="Type your message..." autofocus>
-      <button type="button" class="btn btn-outline-secondary" onclick="toggleEmojiPicker()">😊</button>
-      <button type="submit" class="btn btn-primary">Send</button>
+      <input type="text" name="content" id="chat-input" class="form-control" placeholder="Type your message..." autofocus autocomplete="off">
+      <button type="button" class="btn btn-outline-secondary" id="emojiBtn" onclick="toggleEmojiPicker()" aria-label="Open emoji picker">😊</button>
+      <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send-fill"></i></button>
+    </div>
+
+    <!-- EMOJI PICKER -->
+    <div id="emoji-picker" role="dialog" aria-hidden="true">
+      <input type="text" id="emoji-search" class="form-control mb-3" placeholder="Search emojis...">
+      <div id="emoji-list" aria-hidden="false">
+        <div id="emoji-list"></div>
+      </div>
     </div>
   </form>
-
-  <!-- EMOJI PICKER -->
-  <div id="emoji-picker" class="bg-white mt-2 p-2 border rounded" style="display:none; max-height:200px; overflow-y:auto;">
-    <input type="text" id="emoji-search" class="form-control mb-2" placeholder="Search emoji..." onkeyup="filterEmojis()">
-    <div id="emoji-list">
-      <span onclick="addEmoji('😀')">😀</span>
-      <span onclick="addEmoji('😂')">😂</span>
-      <span onclick="addEmoji('😍')">😍</span>
-      <span onclick="addEmoji('😎')">😎</span>
-      <span onclick="addEmoji('👍')">👍</span>
-      <span onclick="addEmoji('🙏')">🙏</span>
-      <span onclick="addEmoji('🎉')">🎉</span>
-      <span onclick="addEmoji('🔥')">🔥</span>
-      <span onclick="addEmoji('❤️')">❤️</span>
-    </div>
-  </div>
 
 </div>
 
 <script>
-function toggleDarkMode(){
-  document.body.classList.toggle("dark-mode");
-}
+  const toggleBtn = document.getElementById('modeToggle');
+  const body = document.body;
+  const icon = toggleBtn.querySelector('i');
 
-function toggleEmojiPicker(){
-  const picker = document.getElementById("emoji-picker");
-  picker.style.display = picker.style.display==="none" ? "block":"none";
-}
+  function updateIcon() {
+    if (body.classList.contains('dark-mode')) {
+      icon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
+    } else {
+      icon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
+    }
+  }
 
-function addEmoji(e){
-  const input = document.getElementById("chat-input");
-  input.value += e;
-  input.focus();
-}
-
-function filterEmojis(){
-  const query = document.getElementById("emoji-search").value.toLowerCase();
-  const emojis = document.querySelectorAll("#emoji-list span");
-  emojis.forEach(span => {
-    const emoji = span.textContent;
-    span.style.display = emoji.includes(query) ? "inline-block" : "none";
+  toggleBtn.addEventListener('click', () => {
+    body.classList.toggle('dark-mode');
+    localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+    updateIcon();
   });
-}
 
-// AUTO SCROLL
-const chatBox = document.getElementById("chat-box");
-chatBox.scrollTop = chatBox.scrollHeight;
+  if (localStorage.getItem('darkMode') === 'true') {
+    body.classList.add('dark-mode');
+  }
+  updateIcon();
 
-// OPTIONAL: keep scrolling on new messages (works with JS updates)
-const observer = new MutationObserver(() => {
-  chatBox.scrollTop = chatBox.scrollHeight;
+  // Emoji picker
+  function toggleEmojiPicker() {
+    const picker = document.getElementById('emoji-picker');
+    const isOpen = picker.style.display === 'block';
+    picker.style.display = isOpen ? 'none' : 'block';
+    picker.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+  }
+
+  function addEmoji(emoji) {
+    const input = document.getElementById('chat-input');
+    input.value += emoji;
+    input.focus();
+  }
+
+  // Emoji search
+  document.getElementById('emoji-search')?.addEventListener('keyup', function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll('#emoji-list span').forEach(span => {
+      span.style.display = span.textContent.includes(query) ? 'inline-block' : 'none';
+    });
+  });
+
+  // Auto-scroll behavior: scroll to bottom on initial load and when new messages are appended.
+  const chatBox = document.getElementById('chat-box');
+
+  function scrollToBottom() {
+    // Only auto-scroll if the user is near the bottom already.
+    const threshold = 150; // px
+    const atBottom = (chatBox.scrollHeight - chatBox.clientHeight - chatBox.scrollTop) < threshold;
+    if (atBottom) {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  }
+
+  // Initial scroll
+  scrollToBottom();
+
+  // Observe new messages
+  const observer = new MutationObserver(scrollToBottom);
+  observer.observe(chatBox, { childList: true, subtree: true });
+
+  // Close emoji picker when clicking outside
+  document.addEventListener('click', function(e) {
+    const picker = document.getElementById('emoji-picker');
+    if (!e.target.closest('#emoji-picker') && !e.target.closest('#emojiBtn')) {
+      picker.style.display = 'none';
+      picker.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // Prevent page-level scrolling on mobile when interacting with the chat box
+  chatBox.addEventListener('touchstart', function(e) {
+    // allow the chatBox to handle touch scrolling
+    e.stopPropagation();
+  }, { passive: true });
+
+</script>
+
+<script>
+const emojis = [
+"😀","😁","😂","🤣","😃","😄","😅","😆","😉","😊","😋","😎","😍","😘","🥰","😗",
+"😙","😚","🙂","🤗","🤩","🤔","🤨","😐","😑","😶","🙄","😏","😣","😥","😮","🤐",
+"😯","😪","😫","🥱","😴","😌","😛","😜","🤪","😝","🤤","😒","😓","😔","😕","🙃",
+"🫠","🫡","😲","☹️","🙁","😖","😞","😟","😤","😢","😭","😦","😧","😨","😩","🤯",
+"😬","😰","😱","🥵","🥶","😳","🤪","😡","😠","🤬","😇","🥳","🤠","🤡","🤥","🤫",
+"🤭","🧐","🤓","😈","👿","👻","💀","☠️","👽","🤖","🎃",
+
+"👍","👎","👌","✌️","🤞","🤟","🤘","🤙","👏","🙌","🙏","💪","🤝",
+
+"❤️","🧡","💛","💚","💙","💜","🖤","🤍","💔","❣️","💕","💞","💓","💗",
+
+"🔥","⭐","🌟","⚡","💥","💯","🎉","🎊","🚀","🎯","🏆","⚽","🏀","🎮","🎵",
+
+"🍕","🍔","🍟","🌭","🍗","🍖","🍩","🍪","🍫","🍿","☕","🍺","🥤",
+
+"🌍","🌎","🌏","🌞","🌙","⭐","🌧️","⛈️","❄️"
+];
+
+const emojiList = document.getElementById("emoji-list");
+
+emojis.forEach(e => {
+    const span = document.createElement("span");
+    span.textContent = e;
+    span.onclick = () => addEmoji(e);
+    emojiList.appendChild(span);
 });
-observer.observe(chatBox, {childList: true});
 </script>
 
 </body>

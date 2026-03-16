@@ -1,195 +1,372 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ member.full_name }} • Dashboard</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Member Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --muted: #6b7280;
+      --card-bg: #ffffff;
+      --page-bg: #f3f6f9;
+      --accent: #0d6efd;
+      --accent-2: #0dcaf0;
+      --text: #0f1724;
+      --border: #dee2e6;
+      --table-head: #f8f9fa;
+      --hover: rgba(0,0,0,0.035);
+    }
 
-<style>
-:root{
-  --primary: #0d6efd;
-  --success: #198754;
-  --danger: #dc3545;
-  --warning: #ffc107;
-  --info: #0dcaf0;
-  --card-radius: 12px;
-}
+    [data-theme="dark"] {
+      --muted: #9ca3af;
+      --card-bg: #1f2937;
+      --page-bg: #111827;
+      --accent: #60a5fa;
+      --accent-2: #38bdf8;
+      --text: #e5e7eb;
+      --border: #374151;
+      --table-head: #374151;
+      --hover: rgba(255,255,255,0.05);
+    }
 
-body{
-  background:#f1f5f9;
-  font-size:.95rem;
-  min-height:100vh;
-}
+    body {
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
 
-.dashboard-header{
-  background: linear-gradient(135deg, #d31c81, #198754);
-  color:white;
-  border-radius: var(--card-radius);
-  padding:2rem;
-  text-align:center;
-  box-shadow:0 6px 18px rgba(0,0,0,0.1);
-  margin-bottom:2rem;
-}
+    .container { max-width: 1100px; }
 
-.card{
-  border-radius: var(--card-radius);
-  box-shadow:0 6px 18px rgba(0,0,0,0.06);
-}
+    .small-muted { color: var(--muted); font-size: .92rem; }
 
-.stat-badge{
-  font-weight:600;
-}
-</style>
+    .currency { font-weight: 700; font-size: 1.05rem; }
+
+    .stat-card {
+      border: 0;
+      border-radius: .6rem;
+      box-shadow: 0 6px 18px rgba(15,23,36,0.06);
+      background: var(--card-bg);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stat-value { font-size: 1.35rem; font-weight: 700; }
+
+    .stat-label { color: var(--muted); font-size: .85rem; }
+
+    .totals-card {
+      background: linear-gradient(90deg, rgba(13,110,253,0.06), rgba(13,202,240,0.03));
+      border: 1px solid rgba(13,110,253,0.06);
+    }
+
+    [data-theme="dark"] .totals-card {
+      background: linear-gradient(90deg, rgba(96,165,250,0.12), rgba(56,189,248,0.08));
+      border-color: rgba(96,165,250,0.2);
+    }
+
+    .table {
+      --bs-table-bg: var(--card-bg);
+      --bs-table-color: var(--text);
+    }
+
+    .table thead th {
+      background: var(--table-head);
+      border-bottom: 2px solid var(--border);
+      color: var(--text);
+    }
+
+    .table-hover tbody tr:hover {
+      background: var(--hover) !important;
+    }
+
+    .role-badge { margin-right: .35rem; margin-bottom: .25rem; }
+
+    .settled { color: var(--muted); font-weight: 600; }
+
+    .overpaid { color: #f87171; font-weight: 700; }
+
+    .owed { color: #34d399; font-weight: 700; }
+
+    .card-header { background: var(--card-bg); border-bottom: 1px solid var(--border); }
+
+    .card-header .bi { margin-right: .5rem; }
+
+    .rsvp-form { display: inline-flex; gap: .35rem; align-items: center; }
+
+    .btn-outline-secondary {
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-outline-secondary:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    @media (max-width: 767px) {
+      .stat-value { font-size: 1.05rem; }
+      .currency { font-size: .98rem; }
+    }
+
+    /* Theme toggle button */
+    #theme-toggle {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    #theme-toggle:hover {
+      background: var(--hover);
+    }
+  </style>
 </head>
+<body class="p-4">
 
-<body>
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+      <div>
+        <h2 class="mb-1">Member Dashboard</h2>
+        <div class="small-muted">
+          Member: <strong>{{ member.get_full_name|default:member.username }}</strong> — {{ member.email }}
+        </div>
+      </div>
 
-<div class="container mt-4 mb-5">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{% url 'reports:export_member_report_csv' member.username %}" class="btn btn-outline-success btn-sm">
+          <i class="bi bi-file-earmark-spreadsheet"></i> CSV
+        </a>
+        <a href="{% url 'reports:export_member_report_pdf' member.username %}" class="btn btn-outline-danger btn-sm">
+          <i class="bi bi-file-earmark-pdf"></i> PDF
+        </a>
 
-  <!-- Dashboard Header -->
-  <div class="dashboard-header">
-    <h1 class="mb-1">{{ member.full_name }}</h1>
-    <p class="lead mb-0">Welcome to your personal dashboard</p>
-  </div>
-
-  <!-- Member Info -->
-  <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-md-4">
-      <div class="card p-3">
-        <h6><i class="bi bi-person-circle"></i> Contact</h6>
-        <p><strong>Email:</strong> {{ member.email }}</p>
-        <p><strong>Phone:</strong> {{ member.phone }}</p>
-        <p><strong>Username:</strong> {{ member.username }}</p>
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="btn btn-outline-secondary" aria-label="Toggle theme">
+          <i class="bi bi-moon-stars-fill fs-5" id="theme-icon"></i>
+        </button>
       </div>
     </div>
 
-    <div class="col-sm-6 col-md-4">
-      <div class="card p-3">
-        <h6><i class="bi bi-award-fill"></i> Roles</h6>
-        {% if roles %}
-          {% for role in roles %}
-            <span class="badge bg-primary me-1 mb-1">{{ role.event_role.name }}</span>
-          {% endfor %}
+    <!-- Totals card -->
+    <div class="card totals-card mb-4 p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+        <div class="d-flex align-items-center">
+          <div class="me-3">
+            <span class="badge bg-dark"><i class="bi bi-calculator"></i></span>
+          </div>
+          <div>
+            <div class="small-muted">Total expected money from this member</div>
+            <div class="h5 mb-0">Overview</div>
+          </div>
+        </div>
+        <div class="small-muted">Admin summary</div>
+      </div>
+
+      <div class="row text-center g-3">
+        <div class="col-md-4">
+          <div class="small-muted">Total Expected</div>
+          <div class="currency">KSh {{ member_total_expected|floatformat:2 }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="small-muted">Total Contributed</div>
+          <div class="currency">KSh {{ member_total_contributed|floatformat:2 }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="small-muted">Total Balance</div>
+          <div class="currency">
+            {% if member_total_balance and member_total_balance > 0 %}
+              <span class="owed">KSh {{ member_total_balance|floatformat:2 }} owed</span>
+            {% elif member_total_balance and member_total_balance < 0 %}
+              <span class="overpaid">Overpaid KSh {{ member_total_balance|floatformat:2|slice:"1:" }}</span>
+            {% else %}
+              <span class="settled">Settled</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roles -->
+    <div class="card mb-3 stat-card p-3">
+      <div class="d-flex align-items-center mb-2">
+        <i class="bi bi-person-badge me-2"></i>
+        <strong>Roles</strong>
+      </div>
+      <div>
+        <ul class="mb-0 list-unstyled">
+          {% if roles %}
+            {% for a in roles %}
+              <li class="small-muted mb-1">
+                <span class="badge bg-secondary role-badge">{{ a.event_role.name|default:a.event_role }}</span>
+                <span class="ms-1">for <strong>{{ a.event_role.event.name }}</strong> — <span class="small-muted">{{ a.event_role.event.date }}</span></span>
+              </li>
+            {% endfor %}
+          {% else %}
+            <li class="small-muted">No roles assigned</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Upcoming events -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div><i class="bi bi-calendar-event me-2"></i><strong>Upcoming Events</strong></div>
+        <div class="small-muted">Choose your RSVP below</div>
+      </div>
+      <div class="card-body">
+        {% if upcoming_events %}
+          <div class="list-group">
+            {% for ev in upcoming_events %}
+              <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                  <div class="fw-semibold">{{ ev.name }}</div>
+                  <div class="small-muted">{{ ev.date }}{% if ev.location %} — {{ ev.location }}{% endif %}</div>
+                </div>
+
+                <div class="text-end">
+                  <form method="post" action="{% url 'members:event_rsvp' ev.id %}" class="rsvp-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <div class="btn-group" role="group" aria-label="RSVP choices">
+                      <button type="submit" name="status" value="yes"
+                        class="btn btn-sm {% if ev.my_rsvp and ev.my_rsvp|lower == 'yes' %}btn-success{% else %}btn-outline-success{% endif %}"
+                        title="Yes"><i class="bi bi-check-lg"></i></button>
+
+                      <button type="submit" name="status" value="maybe"
+                        class="btn btn-sm {% if ev.my_rsvp and ev.my_rsvp|lower == 'maybe' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}"
+                        title="Maybe"><i class="bi bi-question-lg"></i></button>
+
+                      <button type="submit" name="status" value="no"
+                        class="btn btn-sm {% if ev.my_rsvp and ev.my_rsvp|lower == 'no' %}btn-danger{% else %}btn-outline-danger{% endif %}"
+                        title="No"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
         {% else %}
-          <span class="text-muted">No roles assigned</span>
+          <div class="text-muted">No upcoming events.</div>
         {% endif %}
       </div>
     </div>
 
-    <div class="col-sm-12 col-md-4">
-      <div class="card p-3">
-        <h6><i class="bi bi-calendar-event"></i> Upcoming Events</h6>
-        {% if events %}
-  <ul class="list-unstyled mb-0">
-    {% for e in events %}
-      <li class="mb-3">
-        <strong>{{ e.name }}</strong><br>
-        <small class="text-muted">{{ e.date }} {{ e.time }} • {{ e.location }}</small><br>
-
-        <!-- RSVP Badge -->
-        {% if e.my_rsvp == "Yes" %}
-          <span class="badge bg-success">Yes</span>
-        {% elif e.my_rsvp == "No" %}
-          <span class="badge bg-danger">No</span>
-        {% elif e.my_rsvp == "Maybe" %}
-          <span class="badge bg-warning text-dark">Maybe</span>
+    <!-- Events & contributions table -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <strong>Events & Contributions</strong>
+        <small class="text-muted ms-2">Per-event expected, contributed and balance</small>
+      </div>
+      <div class="card-body">
+        {% if events_data %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Event</th>
+                  <th class="text-end">Expected</th>
+                  <th class="text-end">Contributed</th>
+                  <th class="text-end">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in events_data %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ e.event.name }}</div>
+                      <div class="small-muted">{{ e.event.date }}</div>
+                    </td>
+                    <td class="text-end">KSh {{ e.expected|floatformat:2 }}</td>
+                    <td class="text-end">KSh {{ e.contributed|floatformat:2 }}</td>
+                    <td class="text-end">
+                      {% if e.overpaid and e.overpaid > 0 %}
+                        <span class="overpaid">Overpaid +KSh {{ e.overpaid|floatformat:2 }}</span>
+                      {% elif e.balance and e.balance > 0 %}
+                        <span class="owed">KSh {{ e.balance|floatformat:2 }}</span>
+                      {% else %}
+                        <span class="settled">Settled</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         {% else %}
-          <span class="badge bg-secondary">Not Set</span>
+          <div class="text-muted">No event contributions found.</div>
         {% endif %}
+      </div>
+    </div>
 
-        <!-- RSVP Buttons -->
-        <form method="post" action="{% url 'members:event_rsvp' e.id %}" class="mt-2">
-          {% csrf_token %}
-          <button name="status" value="Yes" class="btn btn-sm btn-outline-success">Yes</button>
-          <button name="status" value="No" class="btn btn-sm btn-outline-danger">No</button>
-          <button name="status" value="Maybe" class="btn btn-sm btn-outline-warning">Maybe</button>
-        </form>
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <span class="text-muted">No upcoming events</span>
-{% endif %}
-
+    <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+      <div class="small-muted">Total contributed: <strong>KSh {{ total_contributed|floatformat:2 }}</strong></div>
+      <div>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- Chat Room -->
-<div class="card p-3 mb-4">
-  <h5><i class="bi bi-chat-dots"></i> Chat Room</h5>
-  <p class="text-muted">Join the community chat room to connect with other members.</p>
-  <a href="{% url 'chat:room' %}" class="btn btn-primary">
-    <i class="bi bi-chat-dots"></i> Enter Chat Room
-  </a>
-</div>
+  <!-- Theme Toggle Script -->
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const html = document.documentElement;
+    const toggleBtn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
 
+    // Load saved preference or use system preference
+    let currentTheme = localStorage.getItem('theme');
+    if (!currentTheme) {
+      currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
 
-  <!-- Contributions -->
-  <div class="card p-3 mb-4">
-    <h5>Your Contributions</h5>
-    <div class="table-responsive">
-      <table class="table table-hover table-striped align-middle">
-        <thead class="table-dark">
-          <tr>
-            <th>Event</th>
-            <th>Amount</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for c in contributions %}
-          <tr>
-            <td>{{ c.event.name }}</td>
-            <td>{{ c.amount }}</td>
-            <td>{{ c.date }}</td>
-          </tr>
-          {% empty %}
-            <tr><td colspan="3" class="text-muted text-center">No contributions yet</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
+    // Apply theme
+    html.setAttribute('data-theme', currentTheme);
+    updateIcon(currentTheme);
 
-  <!-- Attendance -->
-  <div class="card p-3 mb-4">
-    <h5>Your Attendance</h5>
-    <div class="table-responsive">
-      <table class="table table-bordered table-hover align-middle">
-        <thead class="table-dark">
-          <tr>
-            <th>Event</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for a in attendance %}
-          <tr>
-            <td>{{ a.event.name }}</td>
-            <td>
-              {% if a.status == "Yes" %}
-                <i class="bi bi-check-circle-fill text-success"></i> Attending
-              {% elif a.status == "No" %}
-                <i class="bi bi-x-circle-fill text-danger"></i> Not Attending
-              {% else %}
-                <i class="bi bi-question-circle-fill text-warning"></i> Maybe
-              {% endif %}
-            </td>
-          </tr>
-          {% empty %}
-            <tr><td colspan="2" class="text-muted text-center">No attendance records</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
+    // Toggle handler
+    toggleBtn.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', currentTheme);
+      localStorage.setItem('theme', currentTheme);
+      updateIcon(currentTheme);
+    });
 
-</div>
+    function updateIcon(theme) {
+      if (theme === 'dark') {
+        icon.classList.remove('bi-moon-stars-fill');
+        icon.classList.add('bi-sun-fill');
+      } else {
+        icon.classList.remove('bi-sun-fill');
+        icon.classList.add('bi-moon-stars-fill');
+      }
+    }
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    // Optional: listen for system changes (only if no manual preference saved)
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      if (!localStorage.getItem('theme')) {
+        const newTheme = e.matches ? 'dark' : 'light';
+        html.setAttribute('data-theme', newTheme);
+        updateIcon(newTheme);
+      }
+    });
+  });
+  </script>
+
+  <!-- Auto-refresh -->
+  <script>
+    setInterval(() => {
+      window.location.reload();
+    }, 60000);
+  </script>
+
 </body>
 </html>

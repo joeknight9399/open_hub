@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit User{% endblock %}
+
+{% block extrahead %}
+  {{ form.media }}  <!-- loads JS/CSS for FilteredSelectMultiple -->
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-gradient text-white d-flex justify-content-between align-items-center"
+         style="background: linear-gradient(135deg, #6366f1, #4f46e5);">
+      <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i> Edit User: {{ user.username }}</h4>
+      <button id="modeToggle" class="btn btn-sm btn-light rounded-circle">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="post">
+        {% csrf_token %}
+
+        {% if form.errors %}
+          <div class="alert alert-danger mb-4">Please correct the errors below.</div>
+        {% endif %}
+
+        <!-- Identity -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-primary text-white">
+            <i class="bi bi-person"></i> Identity Information
+          </div>
+          <div class="card-body row g-3">
+            <div class="col-md-6">{{ form.username.label_tag }} {{ form.username }}</div>
+            <div class="col-md-6">{{ form.email.label_tag }} {{ form.email }}</div>
+            <div class="col-md-6">{{ form.first_name.label_tag }} {{ form.first_name }}</div>
+            <div class="col-md-6">{{ form.last_name.label_tag }} {{ form.last_name }}</div>
+            <div class="col-md-6">{{ form.password.label_tag }} {{ form.password }}</div>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-info text-white">
+            <i class="bi bi-telephone"></i> Contact Details
+          </div>
+          <div class="card-body row g-3">
+            <div class="col-md-6">{{ form.phone.label_tag }} {{ form.phone }}</div>
+            <div class="col-md-6">{{ form.link.label_tag }} {{ form.link }}</div>
+          </div>
+        </div>
+
+        <!-- Role & Permissions -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-warning text-dark">
+            <i class="bi bi-shield-lock"></i> Role & Permissions
+          </div>
+          <div class="card-body">
+            <div class="mb-3">{{ form.role.label_tag }} {{ form.role }}</div>
+
+            <div class="form-check form-switch mb-2">{{ form.is_verified }} {{ form.is_verified.label_tag }}</div>
+            <div class="form-check form-switch mb-2">{{ form.is_active }} {{ form.is_active.label_tag }}</div>
+            <div class="form-check form-switch mb-2">{{ form.is_staff }} {{ form.is_staff.label_tag }}</div>
+            <div class="form-check form-switch mb-2">{{ form.is_superuser }} {{ form.is_superuser.label_tag }}</div>
+
+            <div class="mb-3">{{ form.groups.label_tag }} {{ form.groups }}</div>
+            <div class="mb-3">{{ form.user_permissions.label_tag }} {{ form.user_permissions }}</div>
+          </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="card mb-4 shadow-sm">
+          <div class="card-header bg-secondary text-white">
+            <i class="bi bi-calendar"></i> Dates
+          </div>
+          <div class="card-body row g-3">
+            <div class="col-md-6">{{ form.last_login.label_tag }} {{ form.last_login }}</div>
+            <div class="col-md-6">{{ form.date_joined.label_tag }} {{ form.date_joined }}</div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'dashboard:user_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+          </a>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-save"></i> Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const toggleBtn = document.getElementById('modeToggle');
+const body = document.body;
+const icon = toggleBtn.querySelector('i');
+function updateIcon() {
+  if (body.classList.contains('dark-mode')) {
+    icon.classList.replace('bi-moon-stars-fill','bi-sun-fill');
+  } else {
+    icon.classList.replace('bi-sun-fill','bi-moon-stars-fill');
+  }
+}
+toggleBtn.addEventListener('click', () => {
+  body.classList.toggle('dark-mode');
+  localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+  updateIcon();
+});
+if (localStorage.getItem('darkMode') === 'true') {
+  body.classList.add('dark-mode');
+}
+updateIcon();
+</script>
+{% endblock %}

@@ -2,37 +2,271 @@
 {% block title %}Role Assignments{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-  <h2 class="mb-4">Role Assignments</h2>
-  <a href="{% url 'dashboard:add_assignment' %}" class="btn btn-success mb-3">
-    <i class="bi bi-plus-circle"></i> Assign Role
-  </a>
 
-  <table class="table table-striped table-hover">
-    <thead class="table-dark">
-      <tr>
-        <th>Member</th>
-        <th>Event</th>
-        <th>Role</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for assignment in assignments %}
-      <tr>
-        <td>{{ assignment.member.username }}</td>
-        <td>{{ assignment.event_role.event.name }}</td>
-        <td>{{ assignment.event_role.name }}</td>
-        <td>
-          <a href="{% url 'dashboard:edit_assignment' assignment.id %}" class="btn btn-sm btn-primary">Edit</a>
-          <a href="{% url 'dashboard:delete_assignment' assignment.id %}" class="btn btn-sm btn-danger"
-             onclick="return confirm('Delete this assignment?');">Delete</a>
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="4" class="text-center">No assignments yet.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<!-- Bootstrap Icons (if not already in base.html) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --success: #10b981;
+    --danger: #ef4444;
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    --muted: #64748b;
+    --radius: 16px;
+  }
+
+  body.dark-mode {
+    --bg: #0f172a;
+    --text: #e2e8f0;
+    --card-bg: rgba(30, 41, 59, 0.78);
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    --muted: #94a3b8;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+
+  .assignments-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 2rem;
+    margin: 4rem auto 3rem;
+    max-width: 1100px;
+    transition: all 0.3s ease;
+  }
+
+  .assignments-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .page-title {
+    font-weight: 700;
+    font-size: 1.9rem;
+    margin: 0;
+  }
+
+  .mode-toggle {
+    background: rgba(99, 102, 241, 0.2);
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.3s;
+  }
+
+  body.dark-mode .mode-toggle {
+    background: rgba(99, 102, 241, 0.35);
+  }
+
+  .mode-toggle:hover {
+    transform: scale(1.1);
+    background: rgba(99, 102, 241, 0.3);
+  }
+
+  .btn {
+    border-radius: 10px;
+    padding: 0.6rem 1.3rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-success {
+    background: var(--success);
+    border: none;
+  }
+
+  .btn-success:hover {
+    background: #059669;
+    transform: translateY(-2px);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    border: none;
+  }
+
+  .btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  .table {
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card-bg);
+    margin-bottom: 0;
+  }
+
+  .table thead {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+  }
+
+  .table tbody tr:hover {
+    background: rgba(99, 102, 241, 0.08);
+  }
+
+  .table td, .table th {
+    vertical-align: middle;
+    padding: 1rem 1.2rem;
+  }
+
+  .text-muted {
+    color: var(--muted) !important;
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 768px) {
+    .assignments-card {
+      margin: 2.5rem 1rem;
+      padding: 1.8rem;
+    }
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<div class="container">
+  <div class="assignments-card">
+    <div class="page-header">
+      <h2 class="page-title">Role Assignments</h2>
+      <button id="modeToggle" class="mode-toggle" aria-label="Toggle dark/light mode">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+    </div>
+
+    <a href="{% url 'dashboard:add_assignment' %}" class="btn btn-success mb-4">
+      <i class="bi bi-plus-circle me-2"></i> Assign New Role
+    </a>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-striped">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Event</th>
+            <th>Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for assignment in assignments %}
+            <tr>
+              <td>
+                <strong>{{ assignment.member.username }}</strong>
+                <br>
+                <small class="text-muted">{{ assignment.member.email|default:"—" }}</small>
+              </td>
+              <td>{{ assignment.event_role.event.name|default:"General" }}</td>
+              <td>
+                <span class="badge bg-primary fs-6 px-3 py-2">
+                  {{ assignment.event_role.name }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a href="{% url 'dashboard:edit_assignment' assignment.id %}" 
+                     class="btn btn-sm btn-primary">
+                    <i class="bi bi-pencil"></i> Edit
+                  </a>
+                  <a href="{% url 'dashboard:delete_assignment' assignment.id %}" 
+                     class="btn btn-sm btn-danger"
+                     onclick="return confirm('Are you sure you want to delete this role assignment?');">
+                    <i class="bi bi-trash"></i> Delete
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="no-data">
+                No role assignments yet.<br>
+                <small class="text-muted">Click "Assign New Role" to get started.</small>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
+
+<script>
+// Dark mode toggle – consistent across your system
+const toggleBtn = document.getElementById('modeToggle');
+const body = document.body;
+const icon = toggleBtn.querySelector('i');
+
+function updateIcon() {
+  if (body.classList.contains('dark-mode')) {
+    icon.classList.remove('bi-moon-stars-fill');
+    icon.classList.add('bi-sun-fill');
+  } else {
+    icon.classList.remove('bi-sun-fill');
+    icon.classList.add('bi-moon-stars-fill');
+  }
+}
+
+toggleBtn.addEventListener('click', () => {
+  body.classList.toggle('dark-mode');
+  localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+  updateIcon();
+});
+
+if (localStorage.getItem('darkMode') === 'true') {
+  body.classList.add('dark-mode');
+}
+updateIcon();
+</script>
+
 {% endblock %}

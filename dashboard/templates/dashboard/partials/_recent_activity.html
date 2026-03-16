@@ -1,0 +1,9 @@
+<div id="recentActivityWrapper">
+  <ul class="list-group list-group-flush">
+    {% for activity in recent_activity %}
+      <li class="list-group-item small"><i class="bi bi-dot text-primary"></i> {{ activity }}</li>
+    {% empty %}
+      <li class="list-group-item text-muted">No recent activity</li>
+    {% endfor %}
+  </ul>
+</div>

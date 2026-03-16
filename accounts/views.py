@@ -8,6 +8,8 @@ from django.conf import settings
 
 from .forms import MemberRegistrationForm
 from .models import CustomUser
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
 
 def register(request):
@@ -86,3 +88,38 @@ class MemberLoginView(LoginView):
 
     def get_success_url(self):
         return "/members/dashboard/"
+    
+    
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import get_user_model
+from .forms import UserForm
+
+User = get_user_model()
+
+def edit_user(request, pk):
+    user = get_object_or_404(User, pk=pk)
+    if request.method == "POST":
+        form = UserForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            return redirect("dashboard:user_list")  # adjust to your actual user list view name
+    else:
+        form = UserForm(instance=user)
+
+    return render(request, "accounts/edit_user.html", {"form": form, "user": user})
+   
+   
+@login_required
+def add_user(request):
+    if request.user.role != "admin":
+        return render(request, "dashboard/access_denied.html")
+
+    if request.method == "POST":
+        form = UserForm(request.POST)
+        if form.is_valid():
+            form.save()  # password hashing handled in form.save()
+            messages.success(request, "User added successfully.")
+            return redirect("dashboard:user_list")
+    else:
+        form = UserForm()
+    return render(request, "dashboard/add_user.html", {"form": form})

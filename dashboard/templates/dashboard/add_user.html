@@ -3,150 +3,378 @@
 
 {% block content %}
 
-<div class="container mt-5">
+<!-- Bootstrap Icons (if not already in base.html) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-<div class="row justify-content-center">
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --success: #10b981;
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --card-shadow: 0 12px 32px rgba(0,0,0,0.1);
+    --muted: #64748b;
+    --radius: 16px;
+  }
 
-<div class="col-lg-10">
+  body.dark-mode {
+    --bg: #0f172a;
+    --text: #e2e8f0;
+    --card-bg: rgba(30, 41, 59, 0.78);
+    --card-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    --muted: #94a3b8;
+  }
 
-<div class="card shadow-sm">
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
 
-<div class="card-header bg-primary text-white">
-<i class="bi bi-person-plus"></i> Create New User
+  .user-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 2.5rem;
+    max-width: 900px;
+    margin: 4rem auto 3rem;
+    transition: all 0.3s ease;
+  }
+
+  .user-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.15);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin: -2.5rem -2.5rem 2rem -2.5rem;
+    border-bottom: none;
+  }
+
+  .form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.2rem;
+  }
+
+  .form-title {
+    font-weight: 700;
+    font-size: 2rem;
+    margin: 0;
+  }
+
+  .mode-toggle {
+    background: rgba(99, 102, 241, 0.2);
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.3s;
+  }
+
+  body.dark-mode .mode-toggle {
+    background: rgba(99, 102, 241, 0.35);
+  }
+
+  .mode-toggle:hover {
+    transform: scale(1.1);
+    background: rgba(99, 102, 241, 0.3);
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 2rem 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.4rem;
+  }
+
+  label {
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.45rem;
+    display: block;
+  }
+
+  input, select {
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: 0.75rem 1.1rem;
+    width: 100%;
+    transition: all 0.2s;
+  }
+
+  body.dark-mode input,
+  body.dark-mode select {
+    background: #1e293b;
+    border-color: #374151;
+    color: #e2e8f0;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    outline: none;
+  }
+
+  .form-text, .text-muted {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .form-check-label {
+    font-weight: 500;
+  }
+
+  .btn {
+    border-radius: 10px;
+    padding: 0.7rem 1.6rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .btn-success {
+    background: var(--success);
+    border: none;
+  }
+
+  .btn-success:hover {
+    background: #059669;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: #6b7280;
+    border: none;
+  }
+
+  .btn-secondary:hover {
+    background: #4b5563;
+    transform: translateY(-2px);
+  }
+
+  hr {
+    border-color: rgba(0,0,0,0.08);
+    margin: 2.5rem 0;
+  }
+
+  body.dark-mode hr {
+    border-color: rgba(255,255,255,0.08);
+  }
+
+  .alert {
+    border-radius: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .user-card {
+      margin: 2.5rem 1rem;
+      padding: 2rem;
+    }
+    .card-header {
+      margin: -2rem -2rem 1.8rem -2rem;
+    }
+  }
+</style>
+
+<div class="container">
+  <div class="user-card">
+    <div class="form-header">
+      <h2 class="form-title">Create New Member</h2>
+      <button id="modeToggle" class="mode-toggle" aria-label="Toggle dark/light mode">
+        <i class="bi bi-moon-stars-fill"></i>
+      </button>
+    </div>
+
+    <div class="card-header">
+      <i class="bi bi-person-plus me-2"></i> Add New User / Member
+    </div>
+
+    <p class="text-muted mb-4">
+      Fill in the details below to register a new member in the youth management system.
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="alert alert-danger mb-4">
+          Please correct the errors below.
+        </div>
+      {% endif %}
+
+      <!-- Identity Section -->
+      <h5 class="section-title">
+        <i class="bi bi-person"></i> Identity Information
+      </h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <!-- Contact Section -->
+      <h5 class="section-title">
+        <i class="bi bi-telephone"></i> Contact Details
+      </h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.link.id_for_label }}">{{ form.link.label }}</label>
+            {{ form.link }}
+            {% if form.link.errors %}<div class="text-danger small mt-1">{{ form.link.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <!-- Role & Permissions Section -->
+      <h5 class="section-title">
+        <i class="bi bi-person-badge"></i> Role & Permissions
+      </h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+            {{ form.role }}
+            {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-3 g-3">
+        <div class="col-md-3">
+          <div class="form-check">
+            {{ form.is_verified }}
+            {{ form.is_verified.label_tag }}
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="form-check">
+            {{ form.is_active }}
+            {{ form.is_active.label_tag }}
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="form-check">
+            {{ form.is_staff }}
+            {{ form.is_staff.label_tag }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex gap-3 justify-content-between mt-5">
+        <a href="{% url 'dashboard:user_list' %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left me-2"></i> Cancel
+        </a>
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle me-2"></i> Create User
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 
-<div class="card-body">
+<script>
+// Dark mode toggle – consistent with other pages
+const toggleBtn = document.getElementById('modeToggle');
+const body = document.body;
+const icon = toggleBtn.querySelector('i');
 
-<p class="text-muted mb-4">
-Fill in the user information below to add a new member to the system.
-</p>
+function updateIcon() {
+  if (body.classList.contains('dark-mode')) {
+    icon.classList.remove('bi-moon-stars-fill');
+    icon.classList.add('bi-sun-fill');
+  } else {
+    icon.classList.remove('bi-sun-fill');
+    icon.classList.add('bi-moon-stars-fill');
+  }
+}
 
-<form method="post">
+toggleBtn.addEventListener('click', () => {
+  body.classList.toggle('dark-mode');
+  localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+  updateIcon();
+});
 
-{% csrf_token %}
-
-<!-- Identity Section -->
-<h5 class="mb-3 text-primary">
-<i class="bi bi-person"></i> Identity Information
-</h5>
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-{{ form.username.label_tag }}
-{{ form.username }}
-</div>
-
-<div class="col-md-6 mb-3">
-{{ form.email.label_tag }}
-{{ form.email }}
-</div>
-
-<div class="col-md-6 mb-3">
-{{ form.first_name.label_tag }}
-{{ form.first_name }}
-</div>
-
-<div class="col-md-6 mb-3">
-{{ form.last_name.label_tag }}
-{{ form.last_name }}
-</div>
-
-<div class="col-md-6 mb-3">
-{{ form.password.label_tag }}
-{{ form.password }}
-</div>
-
-</div>
-
-
-<hr class="my-4">
-
-
-<!-- Contact Section -->
-<h5 class="mb-3 text-primary">
-<i class="bi bi-telephone"></i> Contact Details
-</h5>
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-{{ form.phone.label_tag }}
-{{ form.phone }}
-</div>
-
-<div class="col-md-6 mb-3">
-{{ form.link.label_tag }}
-{{ form.link }}
-</div>
-
-</div>
-
-
-<hr class="my-4">
-
-
-<!-- Role Section -->
-<h5 class="mb-3 text-primary">
-<i class="bi bi-person-badge"></i> Role & Permissions
-</h5>
-
-<div class="row">
-
-<div class="col-md-6 mb-3">
-{{ form.role.label_tag }}
-{{ form.role }}
-</div>
-
-</div>
-
-
-<div class="row mt-3">
-
-<div class="col-md-3 form-check">
-{{ form.is_verified }}
-{{ form.is_verified.label_tag }}
-</div>
-
-<div class="col-md-3 form-check">
-{{ form.is_active }}
-{{ form.is_active.label_tag }}
-</div>
-
-<div class="col-md-3 form-check">
-{{ form.is_staff }}
-{{ form.is_staff.label_tag }}
-</div>
-
-</div>
-
-
-<hr class="my-4">
-
-
-<!-- Buttons -->
-<div class="d-flex justify-content-between">
-
-<a href="{% url 'dashboard:user_list' %}" class="btn btn-secondary">
-<i class="bi bi-arrow-left"></i> Cancel
-</a>
-
-<button type="submit" class="btn btn-success">
-<i class="bi bi-check-circle"></i> Save User
-</button>
-
-</div>
-
-</form>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
+if (localStorage.getItem('darkMode') === 'true') {
+  body.classList.add('dark-mode');
+}
+updateIcon();
+</script>
 
 {% endblock %}

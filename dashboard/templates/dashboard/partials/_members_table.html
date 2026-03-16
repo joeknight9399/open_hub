@@ -1,0 +1,49 @@
+<div id="membersTableWrapper">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Email</th>
+          <th>Expected</th>
+          <th>Contributed</th>
+          <th>Balance</th>
+          <th>Participation</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in members %}
+          <tr>
+            <td><strong>{{ member.username }}</strong></td>
+            <td>{{ member.email }}</td>
+            <td class="text-primary">KSh {{ member.total_expected }}</td>
+            <td class="text-success">KSh {{ member.total_contributed }}</td>
+            <td>
+              {% if member.total_balance > 0 %}
+                <span class="badge bg-danger">Owes KSh {{ member.total_balance }}</span>
+              {% elif member.total_balance < 0 %}
+                <span class="badge bg-warning text-dark">Overpaid</span>
+              {% else %}
+                <span class="badge bg-success">Settled</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="progress" style="height:8px;">
+                <div class="progress-bar" style="width: {{ member.participation_percentage }}%; background:#6366f1;"></div>
+              </div>
+              <small class="text-muted">{{ member.participation_percentage }}%</small>
+            </td>
+            <td>
+              <a href="{% url 'reports:member_report' member.username %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-file-earmark-text"></i>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No members found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

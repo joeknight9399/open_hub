@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Dashboard{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #0f172a, #1e293b);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      padding: 0.75rem 1rem;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: white !important;
+    }
+
+    .nav-link {
+      color: #cbd5e1 !important;
+      padding: 0.5rem 1rem !important;
+      border-radius: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(99,102,241,0.2);
+      color: white !important;
+    }
+
+    .logout-btn {
+      color: #f87171 !important;
+    }
+
+    .logout-btn:hover {
+      background: rgba(239,68,68,0.2) !important;
+    }
+
+    main.container {
+      max-width: 1400px;
+      padding: 1.5rem 1rem;
+    }
+
+    .card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .section-title {
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Mobile bottom nav - optional quick actions */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #e5e7eb;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+
+    @media (max-width: 991px) {
+      .bottom-nav { display: flex; }
+      main.container { padding-bottom: 5rem; } /* space for bottom nav */
+    }
+
+    .bottom-nav .nav-link {
+      color: var(--muted);
+      text-align: center;
+      padding: 0.75rem 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .bottom-nav .nav-link.active,
+    .bottom-nav .nav-link:hover {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'dashboard:admin_dashboard' %}">
+      <i class="bi bi-stars me-2"></i> Admin Dashboard
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:user_list' %}"><i class="bi bi-people"></i> Users</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:event_list' %}"><i class="bi bi-calendar-event"></i> Events</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:contribution_list' %}"><i class="bi bi-cash-stack"></i> Contributions</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:role_list' %}"><i class="bi bi-person-badge"></i> Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:assignment_list' %}"><i class="bi bi-diagram-3"></i> Assignments</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'chat:room' %}"><i class="bi bi-chat-dots"></i> Chat</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:rsvp_list' %}"><i class="bi bi-check2-circle"></i> RSVPs</a></li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link nav-link logout-btn p-0">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Optional Mobile Bottom Nav for quick access -->
+<nav class="bottom-nav d-lg-none">
+  <div class="d-flex justify-content-around">
+    <a href="{% url 'dashboard:admin_dashboard' %}" class="nav-link"><i class="bi bi-speedometer2 fs-4"></i><div>Dashboard</div></a>
+    <a href="{% url 'dashboard:user_list' %}" class="nav-link"><i class="bi bi-people fs-4"></i><div>Users</div></a>
+    <a href="{% url 'dashboard:event_list' %}" class="nav-link"><i class="bi bi-calendar-event fs-4"></i><div>Events</div></a>
+    <a href="#" class="nav-link" data-bs-toggle="offcanvas" data-bs-target="#offcanvasMore"><i class="bi bi-list fs-4"></i><div>More</div></a>
+  </div>
+</nav>
+
+<!-- Offcanvas for "More" on mobile (extra links) -->
+<div class="offcanvas offcanvas-bottom" tabindex="-1" id="offcanvasMore" aria-labelledby="offcanvasMoreLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="offcanvasMoreLabel">More Options</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item"><a href="{% url 'dashboard:contribution_list' %}"><i class="bi bi-cash-stack me-2"></i>Contributions</a></li>
+      <li class="list-group-item"><a href="{% url 'dashboard:role_list' %}"><i class="bi bi-person-badge me-2"></i>Roles</a></li>
+      <li class="list-group-item"><a href="{% url 'dashboard:assignment_list' %}"><i class="bi bi-diagram-3 me-2"></i>Assignments</a></li>
+      <li class="list-group-item"><a href="{% url 'chat:room' %}"><i class="bi bi-chat-dots me-2"></i>Chat Room</a></li>
+      <li class="list-group-item"><a href="{% url 'dashboard:rsvp_list' %}"><i class="bi bi-check2-circle me-2"></i>RSVPs</a></li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
